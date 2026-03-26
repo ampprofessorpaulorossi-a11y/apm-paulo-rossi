@@ -780,7 +780,6 @@
             const localData = bancoDeDados[viewName];
             if (!localData) return;
 
-            // Só carrega do Firebase se tem lançamentos
             if (!localData.lancamentos && !localData.evolucao) {
                 callback(localData);
                 return;
@@ -794,7 +793,6 @@
                         const recalc = recalcularCascata(localData.saldoInicial, lancamentos);
                         callback(recalc);
                     } else {
-                        // Primeiro acesso: salvar dados iniciais no Firebase
                         if (localData.lancamentos && localData.lancamentos.length > 0) {
                             const obj = {};
                             localData.lancamentos.forEach((l, i) => { obj[i] = { data: l.data, desc: l.desc, metodo: l.metodo, tipo: l.tipo, valor: l.valor }; });
@@ -879,7 +877,6 @@
             const isDetailView = data.lancamentos !== undefined;
             const isAnnualOrTotal = viewName.includes('Anual') || viewName.includes('Total');
 
-            // Mostrar/esconder botão adicionar
             if (isAdmin && isDetailView) {
                 document.getElementById('btnAdd').style.display = 'flex';
             } else {
@@ -937,14 +934,13 @@
             const tbody = document.getElementById('transactions-body');
             tbody.innerHTML = '';
 
-            // Mostrar coluna de ações se admin
             document.querySelectorAll('.col-actions').forEach(el => {
                 el.style.display = isAdmin ? 'table-cell' : 'none';
             });
 
             if (!lancamentos || lancamentos.length === 0) {
                 const colspan = isAdmin ? 7 : 6;
-                tbody.innerHTML = `<tr><td colspan="${colspan}" style="text-align:center; color:#64748b; padding:20px;">Nenhum lançamento registrado neste período.</td></tr>`;
+                tbody.innerHTML = '<tr><td colspan="' + colspan + '" style="text-align:center; color:#64748b; padding:20px;">Nenhum lançamento registrado neste período.</td></tr>';
                 return;
             }
 
@@ -962,21 +958,10 @@
 
                 let actionsHtml = '';
                 if (isAdmin) {
-                    actionsHtml = `<td class="col-actions">
-                        <button class="btn-edit-row" onclick="openEditModal(${idx})">✏️ Editar</button>
-                        <button class="btn-delete-row" onclick="confirmDelete(${idx})">🗑️</button>
-                    </td>`;
+                    actionsHtml = '<td class="col-actions"><button class="btn-edit-row" onclick="openEditModal(' + idx + ')">✏️ Editar</button> <button class="btn-delete-row" onclick="confirmDelete(' + idx + ')">🗑️</button></td>';
                 }
 
-                tr.innerHTML = `
-                    <td><strong>${lan.data}</strong></td>
-                    <td>${lan.desc}</td>
-                    <td class="${classMetodo}">${lan.metodo}</td>
-                    <td>${badge}</td>
-                    <td class="${textColor}"><strong>${formatBR(lan.valor)}</strong></td>
-                    <td>${formatBR(lan.saldo)}</td>
-                    ${actionsHtml}
-                `;
+                tr.innerHTML = '<td><strong>' + lan.data + '</strong></td><td>' + lan.desc + '</td><td class="' + classMetodo + '">' + lan.metodo + '</td><td>' + badge + '</td><td class="' + textColor + '"><strong>' + formatBR(lan.valor) + '</strong></td><td>' + formatBR(lan.saldo) + '</td>' + actionsHtml;
                 tbody.appendChild(tr);
             });
         }
@@ -1075,7 +1060,6 @@
 
             const novoLanc = { data, desc, metodo, tipo, valor };
 
-            // Pegar lancamentos puros (sem saldo) para recalcular
             let lancPuros = currentLancamentos.map(l => ({ data: l.data, desc: l.desc, metodo: l.metodo, tipo: l.tipo, valor: l.valor }));
 
             if (editIdx >= 0) {
@@ -1086,14 +1070,11 @@
                 showToast('Lançamento adicionado com sucesso!', 'success');
             }
 
-            // Recalcular cascata
             const result = recalcularCascata(currentSaldoInicial, lancPuros);
             currentLancamentos = result.lancamentos;
 
-            // Salvar no Firebase
             salvarLancamentosFirebase(currentView, lancPuros);
 
-            // Atualizar tela
             document.getElementById('kpi-entradas').innerText = formatBR(result.entradas);
             document.getElementById('kpi-saidas').innerText = formatBR(result.saidas);
             const kpiFinal = document.getElementById('kpi-final');
@@ -1150,6 +1131,3 @@
     </script>
 </body>
 </html>
-
-
-
