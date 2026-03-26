@@ -66,6 +66,17 @@
         .btn-add { background-color: var(--success); color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.9rem; display: none; align-items: center; gap: 8px; transition: 0.2s; box-shadow: 0 2px 4px rgba(16, 185, 129, 0.3); }
         .btn-add:hover { background-color: #059669; }
 
+        .btn-publish {
+            background-color: #8b5cf6; color: white; border: none; padding: 10px 20px; border-radius: 6px;
+            cursor: pointer; font-weight: 600; font-size: 0.9rem; display: none; align-items: center; gap: 8px;
+            transition: 0.2s; box-shadow: 0 2px 4px rgba(139, 92, 246, 0.3); animation: pulsePublish 2s infinite;
+        }
+        .btn-publish:hover { background-color: #7c3aed; }
+        @keyframes pulsePublish {
+            0%, 100% { box-shadow: 0 2px 4px rgba(139, 92, 246, 0.3); }
+            50% { box-shadow: 0 4px 16px rgba(139, 92, 246, 0.6); }
+        }
+
         .btn-edit-row, .btn-delete-row {
             border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 0.75rem; font-weight: 600; transition: 0.2s;
         }
@@ -102,7 +113,30 @@
         .metodo-boleto { color: #ef4444; font-weight: 600; }
         .metodo-tarifa { color: #64748b; font-weight: 600; }
 
-        /* MODAL */
+        .row-draft { background-color: #fefce8 !important; border-left: 4px solid #f59e0b; }
+        .row-draft:hover { background-color: #fef9c3 !important; }
+        .draft-badge {
+            display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 0.65rem;
+            font-weight: 700; background-color: #fef3c7; color: #92400e; margin-left: 8px;
+            letter-spacing: 0.5px; vertical-align: middle;
+        }
+        .row-deleted { background-color: #fef2f2 !important; border-left: 4px solid #ef4444; opacity: 0.6; text-decoration: line-through; }
+        .row-deleted:hover { background-color: #fee2e2 !important; }
+        .deleted-badge {
+            display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 0.65rem;
+            font-weight: 700; background-color: #fee2e2; color: #991b1b; margin-left: 8px;
+        }
+        .draft-banner {
+            display: none; background: linear-gradient(135deg, #fef3c7, #fde68a); border: 1px solid #f59e0b;
+            border-radius: 10px; padding: 14px 20px; margin-bottom: 20px; font-size: 0.9rem;
+            color: #92400e; font-weight: 600; align-items: center; gap: 10px;
+        }
+        .draft-banner.visible { display: flex; }
+        .draft-banner .draft-count {
+            background: #f59e0b; color: white; padding: 2px 10px; border-radius: 20px;
+            font-size: 0.8rem; font-weight: 700;
+        }
+
         .modal-overlay {
             display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;
@@ -131,7 +165,20 @@
         .modal-btn-delete { background: var(--danger); color: white; }
         .modal-btn-delete:hover { background: #dc2626; }
 
-        /* Toast */
+        .modal-publish-summary {
+            max-height: 300px; overflow-y: auto; margin: 15px 0; padding: 10px;
+            background: #f8fafc; border-radius: 8px; border: 1px solid var(--border);
+        }
+        .publish-item {
+            padding: 8px 12px; border-bottom: 1px solid #e2e8f0; font-size: 0.85rem;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .publish-item:last-child { border-bottom: none; }
+        .pub-action { padding: 3px 8px; border-radius: 8px; font-size: 0.7rem; font-weight: 700; }
+        .pub-action-new { background: #d1fae5; color: #047857; }
+        .pub-action-edit { background: #dbeafe; color: #1d4ed8; }
+        .pub-action-delete { background: #fee2e2; color: #991b1b; }
+
         .toast {
             position: fixed; bottom: 30px; right: 30px; padding: 14px 24px; border-radius: 10px;
             color: white; font-weight: 600; font-size: 0.9rem; z-index: 2000;
@@ -141,8 +188,16 @@
         .toast-success { background: var(--success); }
         .toast-error { background: var(--danger); }
         .toast-info { background: var(--primary); }
+        .toast-publish { background: #8b5cf6; }
         @keyframes toastIn { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
         @keyframes toastOut { from { opacity: 1; } to { opacity: 0; } }
+
+        .loading-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.8); z-index: 999; justify-content: center; align-items: center;
+            font-size: 1.2rem; font-weight: 600; color: var(--primary);
+        }
+        .loading-overlay.active { display: flex; }
 
         @media (max-width: 1024px) { .charts-wrapper { grid-template-columns: 1fr; } }
         @media (max-width: 768px) {
@@ -156,7 +211,8 @@
 
         @media print {
             body { display: block; overflow: visible; background-color: white; color: black; }
-            .sidebar, .btn-print, .btn-admin, .btn-add, .btn-edit-row, .btn-delete-row, .col-actions { display: none !important; }
+            .sidebar, .btn-print, .btn-admin, .btn-add, .btn-publish, .btn-edit-row, .btn-delete-row, .col-actions, .draft-banner, .loading-overlay { display: none !important; }
+            .row-draft, .row-deleted { display: none !important; }
             .main-content { padding: 0; width: 100%; }
             .kpi-card, .content-card { box-shadow: none; border: 1px solid #ccc; page-break-inside: avoid; }
             .charts-wrapper { display: block; }
@@ -169,6 +225,8 @@
     </style>
 </head>
 <body>
+    <div class="loading-overlay" id="loadingOverlay">⏳ Calculando dashboards interligados...</div>
+
     <div class="sidebar" id="sidebar">
         <div class="sidebar-header">
             <h2>E.E PROFESSOR PAULO ROSSI</h2>
@@ -230,11 +288,11 @@
         </div>
         <div id="menu-apm-2025" class="sub-menu">
             <div class="nav-item header-item" onclick="loadView('APM_Anual', 'Recursos APM - Consolidado Anual 2025', this)">📊 Consolidado APM</div>
-            <div class="nav-item" onclick="loadView('Conta 28723-7', 'Detalhamento: Conta 28723-7', this)">🏦 Conta 28723-7</div>
-            <div class="nav-item" onclick="loadView('Conta 32698-4', 'Detalhamento: Conta 32698-4', this)">🏦 Conta 32698-4</div>
-            <div class="nav-item" onclick="loadView('Conta 28882-9', 'Detalhamento: Conta 28882-9', this)">🏦 Conta 28882-9</div>
-            <div class="nav-item" onclick="loadView('Conta 30746-7', 'Detalhamento: Conta 30746-7', this)">🏦 Conta 30746-7</div>
-            <div class="nav-item" onclick="loadView('Conta 17520-X', 'Detalhamento: Conta 17520-X', this)">🏦 Conta 17520-X</div>
+            <div class="nav-item" onclick="loadView('Conta_28723-7', 'Detalhamento: Conta 28723-7', this)">🏦 Conta 28723-7</div>
+            <div class="nav-item" onclick="loadView('Conta_32698-4', 'Detalhamento: Conta 32698-4', this)">🏦 Conta 32698-4</div>
+            <div class="nav-item" onclick="loadView('Conta_28882-9', 'Detalhamento: Conta 28882-9', this)">🏦 Conta 28882-9</div>
+            <div class="nav-item" onclick="loadView('Conta_30746-7', 'Detalhamento: Conta 30746-7', this)">🏦 Conta 30746-7</div>
+            <div class="nav-item" onclick="loadView('Conta_17520-X', 'Detalhamento: Conta 17520-X', this)">🏦 Conta 17520-X</div>
         </div>
 
         <div class="sidebar-section-btn" onclick="toggleMenu('menu-apm-2026')">
@@ -257,10 +315,15 @@
         <div class="header">
             <h1 id="view-title">Visão Global - Total Consolidado 2026</h1>
             <div class="header-buttons">
+                <button class="btn-publish" id="btnPublish" onclick="openPublishModal()" style="display:none;">📢 Publicar Alterações</button>
                 <button class="btn-add" id="btnAdd" onclick="openAddModal()">➕ Adicionar</button>
                 <button class="btn-admin" id="btnAdmin" onclick="toggleAdmin()">🔐 Admin</button>
                 <button class="btn-print" onclick="window.print()">🖨️ Imprimir / Salvar PDF</button>
             </div>
+        </div>
+
+        <div class="draft-banner" id="draftBanner">
+            ⚠️ Você tem <span class="draft-count" id="draftCount">0</span> alterações não publicadas. Clique em <strong>"📢 Publicar Alterações"</strong> quando quiser torná-las visíveis ao público.
         </div>
 
         <div class="kpi-grid">
@@ -330,7 +393,7 @@
     <!-- MODAL: Adicionar/Editar Lançamento -->
     <div class="modal-overlay" id="modalLanc">
         <div class="modal-box">
-            <h3 id="modalLancTitle">➕ Novo Lançamento</h3>
+            <h3 id="modalLancTitle">➕ Novo Lançamento (Rascunho)</h3>
             <input type="hidden" id="editIndex" value="-1">
             <label for="lancData">Data</label>
             <input type="text" id="lancData" placeholder="Ex: 08/01 ou Janeiro">
@@ -357,7 +420,25 @@
             <div class="modal-buttons">
                 <button class="modal-btn-delete" id="btnDeleteLanc" style="display:none; margin-right:auto;" onclick="deleteLancamento()">🗑️ Excluir</button>
                 <button class="modal-btn-cancel" onclick="closeModal('modalLanc')">Cancelar</button>
-                <button class="modal-btn-save" onclick="saveLancamento()">Salvar</button>
+                <button class="modal-btn-save" onclick="saveLancamento()">Salvar Rascunho</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Confirmar Publicação -->
+    <div class="modal-overlay" id="modalPublish">
+        <div class="modal-box">
+            <h3>📢 Publicar Alterações</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;">
+                As seguintes alterações serão publicadas e ficarão visíveis para o público:
+            </p>
+            <div class="modal-publish-summary" id="publishSummary"></div>
+            <p style="color: #92400e; font-size: 0.85rem; background: #fef3c7; padding: 10px; border-radius: 8px; margin-top: 10px;">
+                ⚠️ Após publicar, as alterações serão <strong>visíveis ao público</strong> imediatamente.
+            </p>
+            <div class="modal-buttons">
+                <button class="modal-btn-cancel" onclick="closeModal('modalPublish')">Cancelar</button>
+                <button class="modal-btn-save" style="background: #8b5cf6;" onclick="confirmarPublicacao()">📢 Confirmar Publicação</button>
             </div>
         </div>
     </div>
@@ -386,11 +467,14 @@
         let currentTitle = '';
         let barChartInst = null;
         let pieChartInst = null;
+        let currentLancamentos = [];
+        let currentSaldoInicial = 0;
 
-        const formatBR = (value) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+        const formatBR = (v) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
+        const r2 = (v) => Math.round(v * 100) / 100;
 
         // ============================================================
-        // TOAST
+        // TOAST / MODALS
         // ============================================================
         function showToast(msg, type = 'success') {
             const existing = document.querySelector('.toast');
@@ -401,12 +485,9 @@
             document.body.appendChild(t);
             setTimeout(() => t.remove(), 3000);
         }
-
-        // ============================================================
-        // MODAL HELPERS
-        // ============================================================
         function openModal(id) { document.getElementById(id).classList.add('active'); }
         function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+        function showLoading(show) { document.getElementById('loadingOverlay').classList.toggle('active', show); }
 
         // ============================================================
         // ADMIN LOGIN / LOGOUT
@@ -417,6 +498,8 @@
                 document.getElementById('btnAdmin').className = 'btn-admin';
                 document.getElementById('btnAdmin').innerHTML = '🔐 Admin';
                 document.getElementById('btnAdd').style.display = 'none';
+                document.getElementById('btnPublish').style.display = 'none';
+                document.getElementById('draftBanner').classList.remove('visible');
                 document.querySelectorAll('.col-actions').forEach(el => el.style.display = 'none');
                 showToast('Sessão admin encerrada', 'info');
                 loadView(currentView, currentTitle, null);
@@ -426,10 +509,8 @@
                 setTimeout(() => document.getElementById('inputSenha').focus(), 200);
             }
         }
-
         function doLogin() {
-            const senha = document.getElementById('inputSenha').value;
-            if (senha === ADMIN_PASS) {
+            if (document.getElementById('inputSenha').value === ADMIN_PASS) {
                 isAdmin = true;
                 closeModal('modalLogin');
                 document.getElementById('btnAdmin').className = 'btn-admin logado';
@@ -445,32 +526,65 @@
         // MENU SANFONA
         // ============================================================
         function toggleMenu(menuId) {
-            const menu = document.getElementById(menuId);
-            const arrow = document.getElementById('arrow-' + menuId);
-            menu.classList.toggle('open');
-            arrow.classList.toggle('open');
+            document.getElementById(menuId).classList.toggle('open');
+            document.getElementById('arrow-' + menuId).classList.toggle('open');
         }
 
         // ============================================================
-        // BANCO DE DADOS LOCAL (ESTÁTICO)
+        // MAPEAMENTO: Quais views são "folha" (com lançamentos editáveis)
+        // E como elas se agrupam para consolidados
         // ============================================================
-        const bancoDeDados = {
-            'Total_2025': {
-                saldoInicial: 42777.30, entradas: 185435.41, saidas: 190457.68, saldoFinal: 40361.00,
-                evolucao: { labels: ['Recursos Próprios 2025', 'Contas APM 2025'], entradas: [36306.89, 149128.52], saidas: [33571.48, 156886.20] },
-                categoriasDespesas: { labels: ['Recursos Próprios (Saldo Final)', 'Contas APM (Saldo Final)'], dados: [5005.42, 35355.58] }
-            },
-            'Total_2026': {
-                saldoInicial: 41514.77, entradas: 49894.29, saidas: 38802.21, saldoFinal: 52606.85,
-                evolucao: { labels: ['Recursos Próprios 2026', 'Contas APM 2026'], entradas: [3660.00, 46234.29], saidas: [6601.63, 32200.58] },
-                categoriasDespesas: { labels: ['Recursos Próprios (Saldo Final)', 'Contas APM (Saldo Final)'], dados: [2063.79, 50543.06] }
-            },
-            'RP_2025_Anual': {
-                saldoInicial: 2270.01, entradas: 36306.89, saidas: 33571.48, saldoFinal: 5005.42,
-                evolucao: { labels: ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'], entradas: [950,1510,1730,1730,1730,1730,2830,15923,1730,2030,1730,2683.89], saidas: [2596.46,2097.52,1766.03,1730,1730,1712.31,1548.87,11056.86,2152.61,2635.50,1968.14,2577.18] },
-                categoriasDespesas: { labels: ['Eventos / Festas','Contabilidade','Manutenção / Limpeza','Alimentos / Cantina','Tarifas Bancárias'], dados: [11890.50,9320,5200,5167.15,1993.83] }
-            },
-            'RP_2025_Janeiro': { saldoInicial: 2270.01, entradas: 950.00, saidas: 2596.46, saldoFinal: 623.55, lancamentos: [
+        const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+        // RP 2025: meses folha
+        const RP_2025_MESES = MESES.map(m => 'RP_2025_' + m);
+        const RP_2025_SALDO_INICIAL_ANO = 2270.01;
+
+        // RP 2026: meses folha
+        const RP_2026_MESES = MESES.map(m => 'RP_2026_' + m);
+        const RP_2026_SALDO_INICIAL_ANO = 5005.42;
+
+        // APM 2025: contas folha
+        const APM_2025_CONTAS = ['Conta_28723-7', 'Conta_32698-4', 'Conta_28882-9', 'Conta_30746-7', 'Conta_17520-X'];
+        const APM_2025_SALDOS_INICIAIS = {
+            'Conta_28723-7': 18697.05,
+            'Conta_32698-4': 0.46,
+            'Conta_28882-9': 2815.58,
+            'Conta_30746-7': 2904.20,
+            'Conta_17520-X': 16090.00
+        };
+
+        // APM 2026: contas folha
+        const APM_2026_CONTAS = ['APM_2026_307467', 'APM_2026_287237', 'APM_2026_288829', 'APM_2026_326984', 'APM_2026_17520X'];
+        const APM_2026_SALDOS_INICIAIS = {
+            'APM_2026_307467': 850.00,
+            'APM_2026_287237': 16902.30,
+            'APM_2026_288829': 6700.00,
+            'APM_2026_326984': 11879.45,
+            'APM_2026_17520X': 177.60
+        };
+
+        const APM_2026_LABELS = {
+            'APM_2026_307467': '30746-7',
+            'APM_2026_287237': '28723-7',
+            'APM_2026_288829': '28882-9',
+            'APM_2026_326984': '32698-4',
+            'APM_2026_17520X': '17520-X'
+        };
+
+        const APM_2025_LABELS = {
+            'Conta_28723-7': '28723-7',
+            'Conta_32698-4': '32698-4',
+            'Conta_28882-9': '28882-9',
+            'Conta_30746-7': '30746-7',
+            'Conta_17520-X': '17520-X'
+        };
+
+        // ============================================================
+        // DADOS ESTÁTICOS BASE (lançamentos originais de cada view folha)
+        // ============================================================
+        const dadosBase = {
+            'RP_2025_Janeiro': [
                 { data: "08/01", desc: "Aluguel Cantina", metodo: "PIX", tipo: "in", valor: 850.00 },
                 { data: "13/01", desc: "Contadora", metodo: "PIX", tipo: "out", valor: 510.00 },
                 { data: "14/01", desc: "Limpeza / Produtos", metodo: "TED", tipo: "out", valor: 428.50 },
@@ -483,8 +597,8 @@
                 { data: "28/01", desc: "Alimentos", metodo: "PIX", tipo: "out", valor: 141.12 },
                 { data: "29/01", desc: "Limpeza (Diversos)", metodo: "PIX", tipo: "out", valor: 211.40 },
                 { data: "31/01", desc: "Tarifas Bancárias Mês", metodo: "Débito", tipo: "out", valor: 147.54 }
-            ]},
-            'RP_2025_Fevereiro': { saldoInicial: 623.55, entradas: 1510.00, saidas: 2097.52, saldoFinal: 36.03, lancamentos: [
+            ],
+            'RP_2025_Fevereiro': [
                 { data: "03/02", desc: "Doação", metodo: "PIX", tipo: "in", valor: 1000.00 },
                 { data: "03/02", desc: "Limpeza", metodo: "PIX", tipo: "out", valor: 112.30 },
                 { data: "03/02", desc: "Serviços Gerais", metodo: "PIX", tipo: "out", valor: 145.50 },
@@ -498,8 +612,8 @@
                 { data: "12/02", desc: "Contadora", metodo: "Boleto", tipo: "out", valor: 560.00 },
                 { data: "21/02", desc: "Manutenção / Filtro", metodo: "Boleto", tipo: "out", valor: 165.00 },
                 { data: "28/02", desc: "Tarifas Bancárias Mês", metodo: "Débito", tipo: "out", valor: 200.16 }
-            ]},
-            'RP_2025_Março': { saldoInicial: 36.03, entradas: 1730.00, saidas: 1766.03, saldoFinal: 0.00, lancamentos: [
+            ],
+            'RP_2025_Março': [
                 { data: "05/03", desc: "Doação", metodo: "PIX", tipo: "in", valor: 30.00 },
                 { data: "10/03", desc: "Aluguel / Cantina", metodo: "Físico", tipo: "in", valor: 1700.00 },
                 { data: "12/03", desc: "Contadora", metodo: "Físico", tipo: "out", valor: 600.00 },
@@ -510,8 +624,8 @@
                 { data: "24/03", desc: "Serviços Gerais", metodo: "Físico", tipo: "out", valor: 180.00 },
                 { data: "27/03", desc: "Copos e Descartáveis", metodo: "Físico", tipo: "out", valor: 140.15 },
                 { data: "31/03", desc: "Tarifas Bancárias Mês", metodo: "Débito", tipo: "out", valor: 66.03 }
-            ]},
-            'RP_2025_Abril': { saldoInicial: 0.00, entradas: 1730.00, saidas: 1730.00, saldoFinal: 0.00, lancamentos: [
+            ],
+            'RP_2025_Abril': [
                 { data: "04/04", desc: "Doação", metodo: "PIX", tipo: "in", valor: 30.00 },
                 { data: "10/04", desc: "Aluguel / Cantina", metodo: "Físico", tipo: "in", valor: 1700.00 },
                 { data: "12/04", desc: "Contadora", metodo: "Físico", tipo: "out", valor: 600.00 },
@@ -522,8 +636,8 @@
                 { data: "25/04", desc: "Material de Limpeza", metodo: "Físico", tipo: "out", valor: 224.85 },
                 { data: "28/04", desc: "Tintas e Pincéis", metodo: "Físico", tipo: "out", valor: 164.90 },
                 { data: "30/04", desc: "Tarifas Bancárias Mês", metodo: "Débito", tipo: "out", valor: 30.00 }
-            ]},
-            'RP_2025_Maio': { saldoInicial: 0.00, entradas: 1730.00, saidas: 1730.00, saldoFinal: 0.00, lancamentos: [
+            ],
+            'RP_2025_Maio': [
                 { data: "05/05", desc: "Doação", metodo: "PIX", tipo: "in", valor: 30.00 },
                 { data: "08/05", desc: "Aluguel / Cantina", metodo: "Físico", tipo: "in", valor: 1700.00 },
                 { data: "10/05", desc: "Contadora", metodo: "Físico", tipo: "out", valor: 600.00 },
@@ -534,16 +648,16 @@
                 { data: "25/05", desc: "Transporte", metodo: "Físico", tipo: "out", valor: 45.00 },
                 { data: "28/05", desc: "Utensílios de Cozinha", metodo: "Físico", tipo: "out", valor: 159.25 },
                 { data: "31/05", desc: "Tarifas Bancárias Mês", metodo: "Débito", tipo: "out", valor: 30.00 }
-            ]},
-            'RP_2025_Junho': { saldoInicial: 0.00, entradas: 1730.00, saidas: 1712.31, saldoFinal: 17.69, lancamentos: [
+            ],
+            'RP_2025_Junho': [
                 { data: "04/06", desc: "Doação", metodo: "PIX", tipo: "in", valor: 30.00 },
                 { data: "06/06", desc: "Aluguel Cantina", metodo: "PIX", tipo: "in", valor: 1700.00 },
                 { data: "06/06", desc: "Palestra (1º pagamento)", metodo: "PIX", tipo: "out", valor: 625.00 },
                 { data: "16/06", desc: "Contadora", metodo: "PIX", tipo: "out", valor: 560.00 },
                 { data: "16/06", desc: "Alimentos e Material de escritório", metodo: "PIX", tipo: "out", valor: 132.20 },
                 { data: "30/06", desc: "Tarifas Bancárias Mês", metodo: "Débito", tipo: "out", valor: 395.11 }
-            ]},
-            'RP_2025_Julho': { saldoInicial: 17.69, entradas: 2830.00, saidas: 1548.87, saldoFinal: 1298.82, lancamentos: [
+            ],
+            'RP_2025_Julho': [
                 { data: "04/07", desc: "Doação", metodo: "PIX", tipo: "in", valor: 30.00 },
                 { data: "07/07", desc: "Aluguel / Cantina", metodo: "PIX", tipo: "in", valor: 1700.00 },
                 { data: "07/07", desc: "Palestra (2º pagamento)", metodo: "PIX", tipo: "out", valor: 625.00 },
@@ -554,8 +668,8 @@
                 { data: "31/07", desc: "Doação", metodo: "PIX", tipo: "in", valor: 400.00 },
                 { data: "31/07", desc: "Alimentos", metodo: "PIX", tipo: "out", valor: 38.25 },
                 { data: "31/07", desc: "Tarifas Bancárias Mês", metodo: "Débito", tipo: "out", valor: 140.62 }
-            ]},
-            'RP_2025_Agosto': { saldoInicial: 1298.82, entradas: 15923.00, saidas: 11056.86, saldoFinal: 6164.96, lancamentos: [
+            ],
+            'RP_2025_Agosto': [
                 { data: "04/08", desc: "Doação", metodo: "PIX", tipo: "in", valor: 30.00 },
                 { data: "06/08", desc: "Manutenção / Impressora", metodo: "PIX", tipo: "out", valor: 580.00 },
                 { data: "07/08", desc: "Aluguel / Cantina", metodo: "PIX", tipo: "in", valor: 850.00 },
@@ -572,8 +686,8 @@
                 { data: "19/08", desc: "Festa (Diversos)", metodo: "PIX", tipo: "in", valor: 250.00 },
                 { data: "25/08", desc: "Alimentos e Materiais Festa", metodo: "PIX", tipo: "out", valor: 3787.82 },
                 { data: "31/08", desc: "Tarifas Bancárias Mês", metodo: "Débito", tipo: "out", valor: 306.73 }
-            ]},
-            'RP_2025_Setembro': { saldoInicial: 6164.96, entradas: 1730.00, saidas: 2152.61, saldoFinal: 5742.35, lancamentos: [
+            ],
+            'RP_2025_Setembro': [
                 { data: "04/09", desc: "Doação", metodo: "PIX", tipo: "in", valor: 30.00 },
                 { data: "05/09", desc: "Aluguel / Cantina", metodo: "PIX", tipo: "in", valor: 1700.00 },
                 { data: "05/09", desc: "Alimentos / Festa", metodo: "PIX", tipo: "out", valor: 75.00 },
@@ -588,8 +702,8 @@
                 { data: "18/09", desc: "Manutenção / Chaveiro", metodo: "PIX", tipo: "out", valor: 200.00 },
                 { data: "24/09", desc: "Manutenção / Impressora", metodo: "PIX", tipo: "out", valor: 650.00 },
                 { data: "30/09", desc: "Tarifas Bancárias Mês", metodo: "Débito", tipo: "out", valor: 155.19 }
-            ]},
-            'RP_2025_Outubro': { saldoInicial: 5742.35, entradas: 2030.00, saidas: 2635.50, saldoFinal: 5136.85, lancamentos: [
+            ],
+            'RP_2025_Outubro': [
                 { data: "06/10", desc: "Doação", metodo: "PIX", tipo: "in", valor: 30.00 },
                 { data: "07/10", desc: "Aluguel / Cantina", metodo: "PIX", tipo: "in", valor: 1700.00 },
                 { data: "07/10", desc: "Alimentos", metodo: "PIX", tipo: "out", valor: 141.20 },
@@ -605,8 +719,8 @@
                 { data: "20/10", desc: "Doação", metodo: "TED", tipo: "in", valor: 300.00 },
                 { data: "29/10", desc: "Linha de Celular", metodo: "PIX", tipo: "out", valor: 36.60 },
                 { data: "31/10", desc: "Tarifas Bancárias Mês", metodo: "Débito", tipo: "out", valor: 140.20 }
-            ]},
-            'RP_2025_Novembro': { saldoInicial: 5136.85, entradas: 1730.00, saidas: 1968.14, saldoFinal: 4898.71, lancamentos: [
+            ],
+            'RP_2025_Novembro': [
                 { data: "04/11", desc: "Doação", metodo: "PIX", tipo: "in", valor: 30.00 },
                 { data: "10/11", desc: "Aluguel / Cantina", metodo: "PIX", tipo: "in", valor: 1700.00 },
                 { data: "10/11", desc: "Alimentos", metodo: "PIX", tipo: "out", valor: 25.36 },
@@ -618,8 +732,8 @@
                 { data: "19/11", desc: "Homenagem (Professora)", metodo: "PIX", tipo: "out", valor: 81.96 },
                 { data: "25/11", desc: "Alimentos", metodo: "PIX", tipo: "out", valor: 30.36 },
                 { data: "30/11", desc: "Tarifas Bancárias Mês", metodo: "Débito", tipo: "out", valor: 140.20 }
-            ]},
-            'RP_2025_Dezembro': { saldoInicial: 4898.71, entradas: 2683.89, saidas: 2577.18, saldoFinal: 5005.42, lancamentos: [
+            ],
+            'RP_2025_Dezembro': [
                 { data: "05/12", desc: "Aluguel / Cantina", metodo: "PIX", tipo: "in", valor: 1700.00 },
                 { data: "08/12", desc: "Contadora", metodo: "Boleto", tipo: "out", valor: 1200.00 },
                 { data: "10/12", desc: "Arrecadação Formatura", metodo: "PIX", tipo: "in", valor: 983.89 },
@@ -630,13 +744,8 @@
                 { data: "18/12", desc: "Limpeza", metodo: "Físico", tipo: "out", valor: 200.00 },
                 { data: "22/12", desc: "Manutenção", metodo: "PIX", tipo: "out", valor: 288.00 },
                 { data: "31/12", desc: "Tarifas Bancárias Mês", metodo: "Débito", tipo: "out", valor: 142.05 }
-            ]},
-            'RP_2026_Anual': {
-                saldoInicial: 5005.42, entradas: 3660.00, saidas: 6601.63, saldoFinal: 2063.79,
-                evolucao: { labels: ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'], entradas: [850,1110,1700,0,0,0,0,0,0,0,0,0], saidas: [2643.92,3042.65,915.06,0,0,0,0,0,0,0,0,0] },
-                categoriasDespesas: { labels: ['Contabilidade','Manutenção / Limpeza','Alimentos / Eventos','Outros (Celular/Transp)','Tarifas Bancárias'], dados: [1800,2678.12,1603.96,262.04,257.51] }
-            },
-            'RP_2026_Janeiro': { saldoInicial: 5005.42, entradas: 850.00, saidas: 2643.92, saldoFinal: 3211.50, lancamentos: [
+            ],
+            'RP_2026_Janeiro': [
                 { data: "09/01", desc: "Aluguel Cantina", metodo: "PIX", tipo: "in", valor: 850.00 },
                 { data: "09/01", desc: "Contadora", metodo: "Boleto", tipo: "out", valor: 600.00 },
                 { data: "18/01", desc: "Puxadores (Armário)", metodo: "Físico", tipo: "out", valor: 27.00 },
@@ -646,8 +755,8 @@
                 { data: "29/01", desc: "Alimentos (Festa dos professores)", metodo: "Físico", tipo: "out", valor: 393.81 },
                 { data: "29/01", desc: "Material / Manutenção", metodo: "Físico", tipo: "out", valor: 472.51 },
                 { data: "30/01", desc: "Tarifa", metodo: "Débito", tipo: "out", valor: 139.20 }
-            ]},
-            'RP_2026_Fevereiro': { saldoInicial: 3211.50, entradas: 1110.00, saidas: 3042.65, saldoFinal: 1278.85, lancamentos: [
+            ],
+            'RP_2026_Fevereiro': [
                 { data: "02/02", desc: "Alimentos", metodo: "Físico", tipo: "out", valor: 362.48 },
                 { data: "04/02", desc: "Manutenção/Limpeza de Calha", metodo: "Físico", tipo: "out", valor: 600.00 },
                 { data: "04/02", desc: "Manutenção", metodo: "Físico", tipo: "out", valor: 200.00 },
@@ -663,8 +772,8 @@
                 { data: "13/02", desc: "Transporte", metodo: "Físico", tipo: "out", valor: 107.23 },
                 { data: "16/02", desc: "Brindes", metodo: "Físico", tipo: "out", valor: 363.00 },
                 { data: "18/02", desc: "Alimentos", metodo: "PIX", tipo: "out", valor: 210.00 }
-            ]},
-            'RP_2026_Março': { saldoInicial: 1278.85, entradas: 1700.00, saidas: 915.06, saldoFinal: 2063.79, lancamentos: [
+            ],
+            'RP_2026_Março': [
                 { data: "06/03", desc: "Aluguel / Cantina", metodo: "PIX", tipo: "in", valor: 1700.00 },
                 { data: "06/03", desc: "Tarifa Bancária", metodo: "Débito", tipo: "out", valor: 108.65 },
                 { data: "09/03", desc: "Alimentos", metodo: "PIX", tipo: "out", valor: 50.97 },
@@ -672,22 +781,12 @@
                 { data: "09/03", desc: "Alimentos", metodo: "PIX", tipo: "out", valor: 111.00 },
                 { data: "09/03", desc: "Contadora", metodo: "PIX", tipo: "out", valor: 600.00 },
                 { data: "09/03", desc: "Tarifa Bancária", metodo: "Débito", tipo: "out", valor: 2.09 }
-            ]},
-            'RP_2026_Abril': { saldoInicial: 2063.79, entradas: 0, saidas: 0, saldoFinal: 2063.79, lancamentos: [] },
-            'RP_2026_Maio': { saldoInicial: 2063.79, entradas: 0, saidas: 0, saldoFinal: 2063.79, lancamentos: [] },
-            'RP_2026_Junho': { saldoInicial: 2063.79, entradas: 0, saidas: 0, saldoFinal: 2063.79, lancamentos: [] },
-            'RP_2026_Julho': { saldoInicial: 2063.79, entradas: 0, saidas: 0, saldoFinal: 2063.79, lancamentos: [] },
-            'RP_2026_Agosto': { saldoInicial: 2063.79, entradas: 0, saidas: 0, saldoFinal: 2063.79, lancamentos: [] },
-            'RP_2026_Setembro': { saldoInicial: 2063.79, entradas: 0, saidas: 0, saldoFinal: 2063.79, lancamentos: [] },
-            'RP_2026_Outubro': { saldoInicial: 2063.79, entradas: 0, saidas: 0, saldoFinal: 2063.79, lancamentos: [] },
-            'RP_2026_Novembro': { saldoInicial: 2063.79, entradas: 0, saidas: 0, saldoFinal: 2063.79, lancamentos: [] },
-            'RP_2026_Dezembro': { saldoInicial: 2063.79, entradas: 0, saidas: 0, saldoFinal: 2063.79, lancamentos: [] },
-            'APM_Anual': {
-                saldoInicial: 40507.29, entradas: 149128.52, saidas: 156886.20, saldoFinal: 35355.58,
-                evolucao: { labels: ['28723-7','32698-4','28882-9','30746-7','17520-X'], entradas: [16090,17651,3892,111495.52,0], saidas: [19044.79,6997.80,300.21,114453.40,16090] },
-                categoriasDespesas: { labels: ['Conta 28723-7','Conta 32698-4','Conta 28882-9','Conta 30746-7','Conta 17520-X'], dados: [19044.79,6997.80,300.21,114453.40,16090] }
-            },
-            'Conta 28723-7': { saldoInicial: 18697.05, entradas: 16090.00, saidas: 19044.79, saldoFinal: 16902.30, lancamentos: [
+            ],
+            'RP_2026_Abril': [], 'RP_2026_Maio': [], 'RP_2026_Junho': [], 'RP_2026_Julho': [],
+            'RP_2026_Agosto': [], 'RP_2026_Setembro': [], 'RP_2026_Outubro': [], 'RP_2026_Novembro': [], 'RP_2026_Dezembro': [],
+
+            // APM 2025 CONTAS
+            'Conta_28723-7': [
                 { data: "Janeiro", desc: "Jardinagem", metodo: "Bancário", tipo: "out", valor: 1475.00 },
                 { data: "Janeiro", desc: "Jardinagem", metodo: "Bancário", tipo: "out", valor: 1475.00 },
                 { data: "Fevereiro", desc: "Impressora Epson", metodo: "Bancário", tipo: "out", valor: 1700.00 },
@@ -699,18 +798,18 @@
                 { data: "Dezembro", desc: "Extintor", metodo: "Bancário", tipo: "out", valor: 1482.40 },
                 { data: "Dezembro", desc: "Manutenção", metodo: "Bancário", tipo: "out", valor: 2673.19 },
                 { data: "Dezembro", desc: "Rendimento Líquido / Ajustes", metodo: "Rendimento", tipo: "in", valor: 1160.04 }
-            ]},
-            'Conta 32698-4': { saldoInicial: 0.46, entradas: 17651.00, saidas: 6997.80, saldoFinal: 11879.45, lancamentos: [
+            ],
+            'Conta_32698-4': [
                 { data: "Fevereiro", desc: "Manutenção e compra de materiais", metodo: "Bancário", tipo: "in", valor: 17651.00 },
                 { data: "Dezembro", desc: "Câmera", metodo: "Bancário", tipo: "out", valor: 6997.80 },
                 { data: "Dezembro", desc: "Rendimento Líquido / Ajustes", metodo: "Rendimento", tipo: "in", valor: 1225.79 }
-            ]},
-            'Conta 28882-9': { saldoInicial: 2815.58, entradas: 3892.00, saidas: 300.21, saldoFinal: 6031.59, lancamentos: [
+            ],
+            'Conta_28882-9': [
                 { data: "Novembro", desc: "Internet", metodo: "Bancário", tipo: "out", valor: 300.21 },
                 { data: "Dezembro", desc: "Pagar internet", metodo: "Bancário", tipo: "in", valor: 3892.00 },
                 { data: "Dezembro", desc: "Rendimento Líquido / Ajuste de Saldo", metodo: "Rendimento", tipo: "in", valor: 375.78 }
-            ]},
-            'Conta 30746-7': { saldoInicial: 2904.20, entradas: 111495.52, saidas: 114453.40, saldoFinal: 542.24, lancamentos: [
+            ],
+            'Conta_30746-7': [
                 { data: "Janeiro", desc: "Manutenção e compra de materiais", metodo: "Bancário", tipo: "in", valor: 30000.00 },
                 { data: "Janeiro", desc: "Manutenção e compra de materiais", metodo: "Bancário", tipo: "in", valor: 30000.00 },
                 { data: "Fevereiro", desc: "Reposição de vidros quebrados", metodo: "Bancário", tipo: "out", valor: 4900.00 },
@@ -731,199 +830,373 @@
                 { data: "Novembro", desc: "Câmera", metodo: "Bancário", tipo: "out", valor: 7350.00 },
                 { data: "Novembro", desc: "Conserto impressora coordenação", metodo: "Bancário", tipo: "out", valor: 1270.00 },
                 { data: "Dezembro", desc: "Rendimento Líquido / Ajustes de Saldo Final", metodo: "Rendimento", tipo: "in", valor: 1865.92 }
-            ]},
-            'Conta 17520-X': { saldoInicial: 16090.00, entradas: 0, saidas: 16090.00, saldoFinal: 0, lancamentos: [
+            ],
+            'Conta_17520-X': [
                 { data: "Novembro", desc: "Transferência de saldo para Conta 28723-7", metodo: "Transferência", tipo: "out", valor: 16090.00 }
-            ]},
-            'APM_2026_Anual': {
-                saldoInicial: 36509.35, entradas: 46234.29, saidas: 32200.58, saldoFinal: 50543.06,
-                evolucao: { labels: ['17520-X (Poup)','28723-7','28882-9','30746-7','32698-4'], entradas: [2.40,186.09,60.35,45810.67,174.78], saidas: [0,6656.90,382.78,25160.90,0] },
-                categoriasDespesas: { labels: ['Conta 17520-X','Conta 28723-7','Conta 28882-9','Conta 30746-7','Conta 32698-4'], dados: [180,10431.49,6377.57,21499.77,12054.23] }
-            },
-            'APM_2026_17520X': { saldoInicial: 177.60, entradas: 2.40, saidas: 0.00, saldoFinal: 180.00, lancamentos: [
+            ],
+
+            // APM 2026 CONTAS
+            'APM_2026_17520X': [
                 { data: "13/01/2026", desc: "Reajuste Monetário + Juros (Dez/Jan)", metodo: "Rendimento", tipo: "in", valor: 1.19 },
                 { data: "13/02/2026", desc: "Reajuste Monetário + Juros (Jan/Fev)", metodo: "Rendimento", tipo: "in", valor: 1.21 }
-            ]},
-            'APM_2026_287237': { saldoInicial: 16902.30, entradas: 186.09, saidas: 6656.90, saldoFinal: 10431.49, lancamentos: [
+            ],
+            'APM_2026_287237': [
                 { data: "04/02/2026", desc: "Pix Enviado - Manutenção dos vidros de toda escola", metodo: "PIX", tipo: "out", valor: 4950.00 },
                 { data: "06/03/2026", desc: "Pix Enviado - Manutenção das câmeras antigas de segurança", metodo: "PIX", tipo: "out", valor: 1706.90 },
                 { data: "12/03/2026", desc: "Rendimento Líquido Acumulado do Período", metodo: "Rendimento", tipo: "in", valor: 186.09 }
-            ]},
-            'APM_2026_288829': { saldoInicial: 6700.00, entradas: 60.35, saidas: 382.78, saldoFinal: 6377.57, lancamentos: [
+            ],
+            'APM_2026_288829': [
                 { data: "06/01/2026", desc: "Pagamento de internet - CLARO S.A.", metodo: "Bancário", tipo: "out", valor: 163.35 },
                 { data: "02/02/2026", desc: "Pagamento de internet - CLARO", metodo: "PIX", tipo: "out", valor: 109.90 },
                 { data: "04/03/2026", desc: "Pagamento de internet - CLARO", metodo: "PIX", tipo: "out", valor: 109.53 },
                 { data: "12/03/2026", desc: "Rendimento Líquido Acumulado do Período", metodo: "Rendimento", tipo: "in", valor: 60.35 }
-            ]},
-            'APM_2026_307467': { saldoInicial: 850.00, entradas: 45810.67, saidas: 25160.90, saldoFinal: 21499.77, lancamentos: [
+            ],
+            'APM_2026_307467': [
                 { data: "19/01/2026", desc: "Ordem Bancária - SP SEC DA FAZENDA E PL", metodo: "Bancário", tipo: "in", valor: 5800.00 },
                 { data: "19/01/2026", desc: "Ordem Bancária - SP SEC DA FAZENDA E PL", metodo: "Bancário", tipo: "in", valor: 40000.00 },
                 { data: "27/01/2026", desc: "TED Transf. Eletr. Disponível - Jardinagem, poda e limpeza", metodo: "TED", tipo: "out", valor: 5350.00 },
                 { data: "05/02/2026", desc: "Pix Enviado - Material de Educação Física e Pedagógico", metodo: "PIX", tipo: "out", valor: 16517.90 },
                 { data: "12/02/2026", desc: "Pix Enviado - Equipamentos de esporte", metodo: "PIX", tipo: "out", valor: 3293.00 },
                 { data: "12/03/2026", desc: "Rendimento Líquido Acumulado do Período", metodo: "Rendimento", tipo: "in", valor: 10.67 }
-            ]},
-            'APM_2026_326984': { saldoInicial: 11879.45, entradas: 174.78, saidas: 0.00, saldoFinal: 12054.23, lancamentos: [
+            ],
+            'APM_2026_326984': [
                 { data: "12/03/2026", desc: "Rendimento Líquido Acumulado do Período", metodo: "Rendimento", tipo: "in", valor: 174.78 }
-            ]}
+            ]
         };
 
         // ============================================================
-        // FUNÇÕES DE DADOS: Carregar do Firebase ou fallback local
+        // FIREBASE HELPERS
         // ============================================================
-        function getViewRef(viewName) {
-            const safeKey = viewName.replace(/[.#$/\[\]]/g, '_');
-            return db.ref('views/' + safeKey);
-        }
+        function safeKey(name) { return name.replace(/[.#$/\[\]]/g, '_'); }
+        function getPublicadosRef(vn) { return db.ref('views/' + safeKey(vn) + '/publicados'); }
+        function getRascunhosRef(vn) { return db.ref('views/' + safeKey(vn) + '/rascunhos'); }
+        function gerarId() { return Date.now().toString(36) + Math.random().toString(36).substr(2, 5); }
+        // ============================================================
+        // ENGINE PRINCIPAL: Carregar lançamentos de uma view "folha"
+        // Retorna Promise com {saldoInicial, entradas, saidas, saldoFinal, lancamentos, draftCount}
+        // ============================================================
+        function carregarViewFolha(viewName, saldoInicial) {
+            return new Promise((resolve) => {
+                const base = dadosBase[viewName] || [];
+                const pubRef = getPublicadosRef(viewName);
+                const rascRef = getRascunhosRef(viewName);
 
-        function carregarDados(viewName, callback) {
-            const localData = bancoDeDados[viewName];
-            if (!localData) return;
-
-            if (!localData.lancamentos && !localData.evolucao) {
-                callback(localData);
-                return;
-            }
-
-            if (localData.lancamentos !== undefined) {
-                getViewRef(viewName).child('lancamentos').once('value', snap => {
-                    const fbData = snap.val();
-                    if (fbData) {
-                        const lancamentos = Object.values(fbData);
-                        const recalc = recalcularCascata(localData.saldoInicial, lancamentos);
-                        callback(recalc);
-                    } else {
-                        if (localData.lancamentos && localData.lancamentos.length > 0) {
-                            const obj = {};
-                            localData.lancamentos.forEach((l, i) => { obj[i] = { data: l.data, desc: l.desc, metodo: l.metodo, tipo: l.tipo, valor: l.valor }; });
-                            getViewRef(viewName).child('lancamentos').set(obj);
+                pubRef.once('value').then(snapPub => {
+                    return rascRef.once('value').then(snapRasc => {
+                        let publicados = [];
+                        const fbPub = snapPub.val();
+                        if (fbPub) {
+                            publicados = Object.values(fbPub);
+                        } else {
+                            publicados = base.map(l => ({data:l.data, desc:l.desc, metodo:l.metodo, tipo:l.tipo, valor:l.valor}));
+                            if (publicados.length > 0) {
+                                const obj = {};
+                                publicados.forEach((l,i) => { obj[i] = l; });
+                                pubRef.set(obj);
+                            }
                         }
-                        const recalc = recalcularCascata(localData.saldoInicial, localData.lancamentos || []);
-                        callback(recalc);
-                    }
+
+                        let rascunhos = [];
+                        const fbRasc = snapRasc.val();
+                        if (fbRasc) rascunhos = Object.values(fbRasc);
+
+                        let lancamentos;
+                        if (isAdmin) {
+                            lancamentos = montarVisaoAdmin(publicados.map((l,i) => ({...l, _status:'publicado', _origIndex:i})), rascunhos);
+                        } else {
+                            lancamentos = publicados.map(l => ({...l, _status:'publicado'}));
+                        }
+
+                        resolve(recalcularCascataComStatus(saldoInicial, lancamentos));
+                    });
                 }).catch(() => {
-                    const recalc = recalcularCascata(localData.saldoInicial, localData.lancamentos || []);
-                    callback(recalc);
+                    resolve(recalcularCascataComStatus(saldoInicial, base.map(l => ({...l, _status:'publicado'}))));
                 });
-            } else {
-                callback(localData);
-            }
+            });
         }
 
-        // ============================================================
-        // SALDO EM CASCATA
-        // ============================================================
-        function recalcularCascata(saldoInicial, lancamentos) {
-            let saldo = saldoInicial;
-            let entradas = 0;
-            let saidas = 0;
-            const lancRecalc = [];
+        function montarVisaoAdmin(publicados, rascunhos) {
+            let resultado = publicados.map((l,i) => ({...l}));
+            rascunhos.forEach(r => {
+                if (r._action === 'novo') {
+                    resultado.push({ data:r.data, desc:r.desc, metodo:r.metodo, tipo:r.tipo, valor:r.valor, _status:'novo', _rascunhoId:r._id });
+                } else if (r._action === 'editado') {
+                    const idx = resultado.findIndex(l => l._origIndex === r._origIndex && l._status === 'publicado');
+                    if (idx >= 0) {
+                        resultado[idx] = { data:r.data, desc:r.desc, metodo:r.metodo, tipo:r.tipo, valor:r.valor, _status:'editado', _origIndex:r._origIndex, _rascunhoId:r._id };
+                    }
+                } else if (r._action === 'excluido') {
+                    const idx = resultado.findIndex(l => l._origIndex === r._origIndex && (l._status === 'publicado' || l._status === 'editado'));
+                    if (idx >= 0) { resultado[idx]._status = 'excluido'; resultado[idx]._rascunhoId = r._id; }
+                }
+            });
+            return resultado;
+        }
 
+        function recalcularCascataComStatus(saldoInicial, lancamentos) {
+            let saldo = saldoInicial, entradas = 0, saidas = 0, draftCount = 0;
+            const lancRecalc = [];
             lancamentos.forEach(l => {
                 const val = parseFloat(l.valor) || 0;
-                if (l.tipo === 'in') {
-                    saldo = Math.round((saldo + val) * 100) / 100;
-                    entradas = Math.round((entradas + val) * 100) / 100;
-                } else {
-                    saldo = Math.round((saldo - val) * 100) / 100;
-                    saidas = Math.round((saidas + val) * 100) / 100;
+                const isExcluido = l._status === 'excluido';
+                if (!isExcluido) {
+                    if (l.tipo === 'in') { saldo = r2(saldo + val); entradas = r2(entradas + val); }
+                    else { saldo = r2(saldo - val); saidas = r2(saidas + val); }
                 }
-                lancRecalc.push({ ...l, saldo: saldo });
+                if (l._status === 'novo' || l._status === 'editado' || l._status === 'excluido') draftCount++;
+                lancRecalc.push({...l, saldo: isExcluido ? null : saldo});
             });
+            return { saldoInicial, entradas, saidas, saldoFinal: saldo, lancamentos: lancRecalc, draftCount };
+        }
 
+        // ============================================================
+        // ENGINE: Calcular cascata de RP (meses interligados)
+        // ============================================================
+        async function calcularRP(meses, saldoInicialAno) {
+            let saldoAtual = saldoInicialAno;
+            const resultadosMeses = [];
+            for (const mes of meses) {
+                const res = await carregarViewFolha(mes, saldoAtual);
+                resultadosMeses.push({ view: mes, ...res });
+                saldoAtual = res.saldoFinal;
+            }
+            return resultadosMeses;
+        }
+
+        // ============================================================
+        // ENGINE: Calcular APM (cada conta independente)
+        // ============================================================
+        async function calcularAPM(contas, saldosIniciais) {
+            const resultados = [];
+            for (const conta of contas) {
+                const si = saldosIniciais[conta] || 0;
+                const res = await carregarViewFolha(conta, si);
+                resultados.push({ view: conta, ...res });
+            }
+            return resultados;
+        }
+
+        // ============================================================
+        // ENGINE: Consolidar RP Anual a partir dos meses
+        // ============================================================
+        function consolidarRPAnual(resultadosMeses, saldoInicialAno, labelsMeses) {
+            let totalEntradas = 0, totalSaidas = 0;
+            const entradasArr = [], saidasArr = [];
+            resultadosMeses.forEach(r => {
+                totalEntradas = r2(totalEntradas + r.entradas);
+                totalSaidas = r2(totalSaidas + r.saidas);
+                entradasArr.push(r.entradas);
+                saidasArr.push(r.saidas);
+            });
+            const saldoFinal = resultadosMeses.length > 0 ? resultadosMeses[resultadosMeses.length - 1].saldoFinal : saldoInicialAno;
             return {
-                saldoInicial: saldoInicial,
-                entradas: entradas,
-                saidas: saidas,
-                saldoFinal: saldo,
-                lancamentos: lancRecalc
+                saldoInicial: saldoInicialAno,
+                entradas: totalEntradas,
+                saidas: totalSaidas,
+                saldoFinal: saldoFinal,
+                evolucao: { labels: labelsMeses, entradas: entradasArr, saidas: saidasArr },
+                categoriasDespesas: { labels: ['Despesas Totais', 'Entradas Totais'], dados: [totalSaidas, totalEntradas] }
             };
         }
 
         // ============================================================
-        // SALVAR NO FIREBASE
+        // ENGINE: Consolidar APM a partir das contas
         // ============================================================
-        function salvarLancamentosFirebase(viewName, lancamentos) {
-            const obj = {};
-            lancamentos.forEach((l, i) => {
-                obj[i] = { data: l.data, desc: l.desc, metodo: l.metodo, tipo: l.tipo, valor: l.valor };
+        function consolidarAPM(resultadosContas, labelsMap) {
+            let totalSI = 0, totalEntradas = 0, totalSaidas = 0, totalSF = 0;
+            const entradasArr = [], saidasArr = [], labelsArr = [], saldosArr = [];
+            resultadosContas.forEach(r => {
+                const label = labelsMap[r.view] || r.view;
+                labelsArr.push(label);
+                entradasArr.push(r.entradas);
+                saidasArr.push(r.saidas);
+                saldosArr.push(r.saldoFinal);
+                totalSI = r2(totalSI + r.saldoInicial);
+                totalEntradas = r2(totalEntradas + r.entradas);
+                totalSaidas = r2(totalSaidas + r.saidas);
+                totalSF = r2(totalSF + r.saldoFinal);
             });
-            getViewRef(viewName).child('lancamentos').set(obj);
+            return {
+                saldoInicial: totalSI,
+                entradas: totalEntradas,
+                saidas: totalSaidas,
+                saldoFinal: totalSF,
+                evolucao: { labels: labelsArr, entradas: entradasArr, saidas: saidasArr },
+                categoriasDespesas: { labels: labelsArr, dados: saldosArr }
+            };
         }
 
         // ============================================================
-        // VARIÁVEL: Lançamentos da view atual (para edição)
+        // ENGINE: Visão Global (Total) = RP + APM
         // ============================================================
-        let currentLancamentos = [];
-        let currentSaldoInicial = 0;
+        function consolidarGlobal(rpData, apmData) {
+            return {
+                saldoInicial: r2(rpData.saldoInicial + apmData.saldoInicial),
+                entradas: r2(rpData.entradas + apmData.entradas),
+                saidas: r2(rpData.saidas + apmData.saidas),
+                saldoFinal: r2(rpData.saldoFinal + apmData.saldoFinal),
+                evolucao: {
+                    labels: ['Recursos Próprios', 'Contas APM'],
+                    entradas: [rpData.entradas, apmData.entradas],
+                    saidas: [rpData.saidas, apmData.saidas]
+                },
+                categoriasDespesas: {
+                    labels: ['Recursos Próprios (Saldo Final)', 'Contas APM (Saldo Final)'],
+                    dados: [rpData.saldoFinal, apmData.saldoFinal]
+                }
+            };
+        }
 
         // ============================================================
-        // LOAD VIEW
+        // LOAD VIEW — PONTO CENTRAL
         // ============================================================
-        function loadView(viewName, title, element) {
+        async function loadView(viewName, title, element) {
             if (element) {
                 document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
                 element.classList.add('active');
             }
-
             currentView = viewName;
             currentTitle = title;
-
-            const data = bancoDeDados[viewName];
-            if (!data) return;
-
             document.getElementById('view-title').innerText = title;
+            atualizarBannerRascunhos(0);
 
-            const isDetailView = data.lancamentos !== undefined;
-            const isAnnualOrTotal = viewName.includes('Anual') || viewName.includes('Total');
+            // Determinar tipo de view
+            const isViewFolha = dadosBase.hasOwnProperty(viewName);
+            const isRPAnual2025 = viewName === 'RP_2025_Anual';
+            const isRPAnual2026 = viewName === 'RP_2026_Anual';
+            const isAPMAnual2025 = viewName === 'APM_Anual';
+            const isAPMAnual2026 = viewName === 'APM_2026_Anual';
+            const isTotal2025 = viewName === 'Total_2025';
+            const isTotal2026 = viewName === 'Total_2026';
+            const isConsolidado = isRPAnual2025 || isRPAnual2026 || isAPMAnual2025 || isAPMAnual2026 || isTotal2025 || isTotal2026;
 
-            if (isAdmin && isDetailView) {
+            if (isAdmin && isViewFolha) {
                 document.getElementById('btnAdd').style.display = 'flex';
             } else {
                 document.getElementById('btnAdd').style.display = 'none';
             }
 
-            if (isAnnualOrTotal) {
+            if (isConsolidado) {
+                showLoading(true);
                 document.getElementById('table-container').style.display = 'none';
                 document.getElementById('annual-containers').style.display = 'grid';
 
-                if (viewName === 'APM_Anual' || viewName === 'APM_2026_Anual') {
+                let data;
+
+                if (isRPAnual2025) {
+                    const mesesRes = await calcularRP(RP_2025_MESES, RP_2025_SALDO_INICIAL_ANO);
+                    data = consolidarRPAnual(mesesRes, RP_2025_SALDO_INICIAL_ANO, ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez']);
+                    document.getElementById('chart1-title').innerText = 'Evolução Mensal (Arrecadação vs Despesas)';
+                    document.getElementById('chart2-title').innerText = 'Distribuição do Saldo';
+                } else if (isRPAnual2026) {
+                    const mesesRes = await calcularRP(RP_2026_MESES, RP_2026_SALDO_INICIAL_ANO);
+                    data = consolidarRPAnual(mesesRes, RP_2026_SALDO_INICIAL_ANO, ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez']);
+                    document.getElementById('chart1-title').innerText = 'Evolução Mensal (Arrecadação vs Despesas)';
+                    document.getElementById('chart2-title').innerText = 'Distribuição do Saldo';
+                } else if (isAPMAnual2025) {
+                    const contasRes = await calcularAPM(APM_2025_CONTAS, APM_2025_SALDOS_INICIAIS);
+                    data = consolidarAPM(contasRes, APM_2025_LABELS);
                     document.getElementById('chart1-title').innerText = 'Arrecadação vs Despesas (Por Conta)';
-                    document.getElementById('chart2-title').innerText = 'Distribuição das Despesas (Por Conta)';
-                } else if (viewName.includes('Total')) {
+                    document.getElementById('chart2-title').innerText = 'Saldo Final (Por Conta)';
+                } else if (isAPMAnual2026) {
+                    const contasRes = await calcularAPM(APM_2026_CONTAS, APM_2026_SALDOS_INICIAIS);
+                    data = consolidarAPM(contasRes, APM_2026_LABELS);
+                    document.getElementById('chart1-title').innerText = 'Arrecadação vs Despesas (Por Conta)';
+                    document.getElementById('chart2-title').innerText = 'Saldo Final (Por Conta)';
+                } else if (isTotal2025) {
+                    const rpMeses = await calcularRP(RP_2025_MESES, RP_2025_SALDO_INICIAL_ANO);
+                    const rpAnual = consolidarRPAnual(rpMeses, RP_2025_SALDO_INICIAL_ANO, []);
+                    const apmContas = await calcularAPM(APM_2025_CONTAS, APM_2025_SALDOS_INICIAIS);
+                    const apmAnual = consolidarAPM(apmContas, APM_2025_LABELS);
+                    data = consolidarGlobal(rpAnual, apmAnual);
                     document.getElementById('chart1-title').innerText = 'Arrecadação vs Despesas (Global)';
                     document.getElementById('chart2-title').innerText = 'Composição do Saldo Final (RP vs APM)';
-                } else {
-                    document.getElementById('chart1-title').innerText = 'Evolução Mensal (Arrecadação vs Despesas)';
-                    document.getElementById('chart2-title').innerText = 'Distribuição das Despesas (Anual)';
+                } else if (isTotal2026) {
+                    const rpMeses = await calcularRP(RP_2026_MESES, RP_2026_SALDO_INICIAL_ANO);
+                    const rpAnual = consolidarRPAnual(rpMeses, RP_2026_SALDO_INICIAL_ANO, []);
+                    const apmContas = await calcularAPM(APM_2026_CONTAS, APM_2026_SALDOS_INICIAIS);
+                    const apmAnual = consolidarAPM(apmContas, APM_2026_LABELS);
+                    data = consolidarGlobal(rpAnual, apmAnual);
+                    document.getElementById('chart1-title').innerText = 'Arrecadação vs Despesas (Global)';
+                    document.getElementById('chart2-title').innerText = 'Composição do Saldo Final (RP vs APM)';
                 }
 
-                document.getElementById('kpi-inicial').innerText = formatBR(data.saldoInicial);
-                document.getElementById('kpi-entradas').innerText = formatBR(data.entradas);
-                document.getElementById('kpi-saidas').innerText = formatBR(data.saidas);
-                const kpiFinal = document.getElementById('kpi-final');
-                kpiFinal.innerText = formatBR(data.saldoFinal);
-                kpiFinal.className = 'kpi-value ' + (data.saldoFinal > 0 ? 'text-success' : (data.saldoFinal < 0 ? 'text-danger' : 'text-primary'));
-
+                setKPIs(data);
                 renderCharts(data);
-            } else {
+                showLoading(false);
+
+            } else if (isViewFolha) {
                 document.getElementById('annual-containers').style.display = 'none';
                 document.getElementById('table-container').style.display = 'block';
 
-                currentSaldoInicial = data.saldoInicial;
+                // Determinar saldoInicial correto por cascata
+                let saldoInicial = await calcularSaldoInicialDaView(viewName);
+                currentSaldoInicial = saldoInicial;
 
-                carregarDados(viewName, (result) => {
-                    currentLancamentos = result.lancamentos || [];
+                const result = await carregarViewFolha(viewName, saldoInicial);
+                currentLancamentos = result.lancamentos;
+                setKPIs(result);
+                renderTable(result.lancamentos);
+                atualizarBannerRascunhos(result.draftCount || 0);
+            }
+        }
 
-                    document.getElementById('kpi-inicial').innerText = formatBR(result.saldoInicial);
-                    document.getElementById('kpi-entradas').innerText = formatBR(result.entradas);
-                    document.getElementById('kpi-saidas').innerText = formatBR(result.saidas);
-                    const kpiFinal = document.getElementById('kpi-final');
-                    kpiFinal.innerText = formatBR(result.saldoFinal);
-                    kpiFinal.className = 'kpi-value ' + (result.saldoFinal > 0 ? 'text-success' : (result.saldoFinal < 0 ? 'text-danger' : 'text-primary'));
+        // ============================================================
+        // Calcular saldo inicial correto de uma view folha por cascata
+        // ============================================================
+        async function calcularSaldoInicialDaView(viewName) {
+            // RP 2025
+            let idx = RP_2025_MESES.indexOf(viewName);
+            if (idx >= 0) {
+                let saldo = RP_2025_SALDO_INICIAL_ANO;
+                for (let i = 0; i < idx; i++) {
+                    const res = await carregarViewFolha(RP_2025_MESES[i], saldo);
+                    saldo = res.saldoFinal;
+                }
+                return saldo;
+            }
+            // RP 2026
+            idx = RP_2026_MESES.indexOf(viewName);
+            if (idx >= 0) {
+                let saldo = RP_2026_SALDO_INICIAL_ANO;
+                for (let i = 0; i < idx; i++) {
+                    const res = await carregarViewFolha(RP_2026_MESES[i], saldo);
+                    saldo = res.saldoFinal;
+                }
+                return saldo;
+            }
+            // APM 2025
+            if (APM_2025_SALDOS_INICIAIS[viewName] !== undefined) return APM_2025_SALDOS_INICIAIS[viewName];
+            // APM 2026
+            if (APM_2026_SALDOS_INICIAIS[viewName] !== undefined) return APM_2026_SALDOS_INICIAIS[viewName];
+            return 0;
+        }
 
-                    renderTable(result.lancamentos);
-                });
+        // ============================================================
+        // SET KPIs
+        // ============================================================
+        function setKPIs(data) {
+            document.getElementById('kpi-inicial').innerText = formatBR(data.saldoInicial);
+            document.getElementById('kpi-entradas').innerText = formatBR(data.entradas);
+            document.getElementById('kpi-saidas').innerText = formatBR(data.saidas);
+            const kf = document.getElementById('kpi-final');
+            kf.innerText = formatBR(data.saldoFinal);
+            kf.className = 'kpi-value ' + (data.saldoFinal > 0 ? 'text-success' : (data.saldoFinal < 0 ? 'text-danger' : 'text-primary'));
+        }
+
+        // ============================================================
+        // BANNER RASCUNHOS
+        // ============================================================
+        function atualizarBannerRascunhos(draftCount) {
+            const banner = document.getElementById('draftBanner');
+            const btnPub = document.getElementById('btnPublish');
+            document.getElementById('draftCount').textContent = draftCount;
+            if (isAdmin && draftCount > 0) {
+                banner.classList.add('visible');
+                btnPub.style.display = 'flex';
+            } else {
+                banner.classList.remove('visible');
+                btnPub.style.display = 'none';
             }
         }
 
@@ -933,73 +1206,74 @@
         function renderTable(lancamentos) {
             const tbody = document.getElementById('transactions-body');
             tbody.innerHTML = '';
-
-            document.querySelectorAll('.col-actions').forEach(el => {
-                el.style.display = isAdmin ? 'table-cell' : 'none';
-            });
-
+            document.querySelectorAll('.col-actions').forEach(el => { el.style.display = isAdmin ? 'table-cell' : 'none'; });
             if (!lancamentos || lancamentos.length === 0) {
-                const colspan = isAdmin ? 7 : 6;
-                tbody.innerHTML = '<tr><td colspan="' + colspan + '" style="text-align:center; color:#64748b; padding:20px;">Nenhum lançamento registrado neste período.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="' + (isAdmin ? 7 : 6) + '" style="text-align:center;color:#64748b;padding:20px;">Nenhum lançamento registrado neste período.</td></tr>';
                 return;
             }
-
             lancamentos.forEach((lan, idx) => {
                 const tr = document.createElement('tr');
+                const status = lan._status || 'publicado';
+                if (!isAdmin && status === 'excluido') return;
+                if (isAdmin && status === 'novo') tr.className = 'row-draft';
+                if (isAdmin && status === 'editado') tr.className = 'row-draft';
+                if (isAdmin && status === 'excluido') tr.className = 'row-deleted';
+
                 const badge = lan.tipo === 'in' ? '<span class="badge badge-in">ENTRADA</span>' : '<span class="badge badge-out">SAÍDA</span>';
                 const textColor = lan.tipo === 'in' ? 'text-success' : 'text-danger';
+                let cm = 'metodo-tarifa';
+                if (lan.metodo.includes('PIX')) cm = 'metodo-pix';
+                if (lan.metodo.includes('TED')) cm = 'metodo-ted';
+                if (lan.metodo.includes('Físico') || lan.metodo.includes('Rendimento')) cm = 'metodo-fisico';
+                if (lan.metodo.includes('Boleto')) cm = 'metodo-boleto';
+                if (lan.metodo.includes('Transferência')) cm = 'metodo-ted';
 
-                let classMetodo = 'metodo-tarifa';
-                if (lan.metodo.includes('PIX')) classMetodo = 'metodo-pix';
-                if (lan.metodo.includes('TED')) classMetodo = 'metodo-ted';
-                if (lan.metodo.includes('Físico') || lan.metodo.includes('Rendimento')) classMetodo = 'metodo-fisico';
-                if (lan.metodo.includes('Boleto')) classMetodo = 'metodo-boleto';
-                if (lan.metodo.includes('Transferência')) classMetodo = 'metodo-ted';
+                let sb = '';
+                if (isAdmin && status === 'novo') sb = '<span class="draft-badge">RASCUNHO - NOVO</span>';
+                if (isAdmin && status === 'editado') sb = '<span class="draft-badge">RASCUNHO - EDITADO</span>';
+                if (isAdmin && status === 'excluido') sb = '<span class="deleted-badge">MARCADO P/ EXCLUSÃO</span>';
 
-                let actionsHtml = '';
-                if (isAdmin) {
-                    actionsHtml = '<td class="col-actions"><button class="btn-edit-row" onclick="openEditModal(' + idx + ')">✏️ Editar</button> <button class="btn-delete-row" onclick="confirmDelete(' + idx + ')">🗑️</button></td>';
+                let saldoDisp = lan.saldo !== null && lan.saldo !== undefined ? formatBR(lan.saldo) : '—';
+                let actHtml = '';
+                if (isAdmin && status !== 'excluido') {
+                    actHtml = '<td class="col-actions"><button class="btn-edit-row" onclick="openEditModal('+idx+')">✏️</button> <button class="btn-delete-row" onclick="confirmDelete('+idx+')">🗑️</button></td>';
+                } else if (isAdmin && status === 'excluido') {
+                    actHtml = '<td class="col-actions"><button class="btn-edit-row" onclick="desfazerExclusao('+idx+')">↩️</button></td>';
                 }
-
-                tr.innerHTML = '<td><strong>' + lan.data + '</strong></td><td>' + lan.desc + '</td><td class="' + classMetodo + '">' + lan.metodo + '</td><td>' + badge + '</td><td class="' + textColor + '"><strong>' + formatBR(lan.valor) + '</strong></td><td>' + formatBR(lan.saldo) + '</td>' + actionsHtml;
+                tr.innerHTML = '<td><strong>'+lan.data+'</strong>'+sb+'</td><td>'+lan.desc+'</td><td class="'+cm+'">'+lan.metodo+'</td><td>'+badge+'</td><td class="'+textColor+'"><strong>'+formatBR(lan.valor)+'</strong></td><td>'+saldoDisp+'</td>'+actHtml;
                 tbody.appendChild(tr);
             });
         }
 
         // ============================================================
-        // CHARTS
+        // RENDER CHARTS
         // ============================================================
         function renderCharts(data) {
             if (barChartInst) barChartInst.destroy();
             if (pieChartInst) pieChartInst.destroy();
-
             const ctxBar = document.getElementById('annualChart').getContext('2d');
             barChartInst = new Chart(ctxBar, {
                 type: 'bar',
                 data: {
                     labels: data.evolucao.labels,
                     datasets: [
-                        { label: 'Entradas/Arrecadação', data: data.evolucao.entradas, backgroundColor: '#10b981', borderRadius: 4 },
-                        { label: 'Saídas/Despesas', data: data.evolucao.saidas, backgroundColor: '#ef4444', borderRadius: 4 }
+                        { label: 'Entradas', data: data.evolucao.entradas, backgroundColor: '#10b981', borderRadius: 4 },
+                        { label: 'Saídas', data: data.evolucao.saidas, backgroundColor: '#ef4444', borderRadius: 4 }
                     ]
                 },
                 options: {
                     responsive: true,
                     plugins: { legend: { position: 'top' }, tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + formatBR(ctx.raw) } } },
-                    scales: { y: { beginAtZero: true, ticks: { callback: val => 'R$ ' + val } } }
+                    scales: { y: { beginAtZero: true, ticks: { callback: v => 'R$ ' + v } } }
                 }
             });
-
+            const colors = ['#6366f1','#f59e0b','#10b981','#ec4899','#64748b','#3b82f6','#ef4444'];
             const ctxPie = document.getElementById('categoryChart').getContext('2d');
             pieChartInst = new Chart(ctxPie, {
                 type: 'doughnut',
                 data: {
                     labels: data.categoriasDespesas.labels,
-                    datasets: [{
-                        data: data.categoriasDespesas.dados,
-                        backgroundColor: ['#6366f1', '#f59e0b', '#10b981', '#ec4899', '#64748b'],
-                        borderWidth: 2, hoverOffset: 4
-                    }]
+                    datasets: [{ data: data.categoriasDespesas.dados, backgroundColor: colors.slice(0, data.categoriasDespesas.dados.length), borderWidth: 2, hoverOffset: 4 }]
                 },
                 options: {
                     responsive: true,
@@ -1010,10 +1284,10 @@
         }
 
         // ============================================================
-        // CRUD: ADICIONAR
+        // CRUD: ADD / EDIT / DELETE (rascunho)
         // ============================================================
         function openAddModal() {
-            document.getElementById('modalLancTitle').innerText = '➕ Novo Lançamento';
+            document.getElementById('modalLancTitle').innerText = '➕ Novo Lançamento (Rascunho)';
             document.getElementById('editIndex').value = '-1';
             document.getElementById('lancData').value = '';
             document.getElementById('lancDesc').value = '';
@@ -1025,13 +1299,10 @@
             setTimeout(() => document.getElementById('lancData').focus(), 200);
         }
 
-        // ============================================================
-        // CRUD: EDITAR
-        // ============================================================
         function openEditModal(idx) {
             const lan = currentLancamentos[idx];
             if (!lan) return;
-            document.getElementById('modalLancTitle').innerText = '✏️ Editar Lançamento';
+            document.getElementById('modalLancTitle').innerText = '✏️ Editar Lançamento (Rascunho)';
             document.getElementById('editIndex').value = idx;
             document.getElementById('lancData').value = lan.data;
             document.getElementById('lancDesc').value = lan.desc;
@@ -1042,9 +1313,6 @@
             openModal('modalLanc');
         }
 
-        // ============================================================
-        // CRUD: SALVAR (Adicionar ou Editar)
-        // ============================================================
         function saveLancamento() {
             const data = document.getElementById('lancData').value.trim();
             const desc = document.getElementById('lancDesc').value.trim();
@@ -1052,78 +1320,133 @@
             const tipo = document.getElementById('lancTipo').value;
             const valor = parseFloat(document.getElementById('lancValor').value);
             const editIdx = parseInt(document.getElementById('editIndex').value);
+            if (!data || !desc || isNaN(valor) || valor <= 0) { showToast('Preencha todos os campos!', 'error'); return; }
 
-            if (!data || !desc || isNaN(valor) || valor <= 0) {
-                showToast('Preencha todos os campos corretamente!', 'error');
-                return;
-            }
-
-            const novoLanc = { data, desc, metodo, tipo, valor };
-
-            let lancPuros = currentLancamentos.map(l => ({ data: l.data, desc: l.desc, metodo: l.metodo, tipo: l.tipo, valor: l.valor }));
+            const rascRef = getRascunhosRef(currentView);
+            const id = gerarId();
 
             if (editIdx >= 0) {
-                lancPuros[editIdx] = novoLanc;
-                showToast('Lançamento atualizado com sucesso!', 'success');
+                const lan = currentLancamentos[editIdx];
+                if (lan._status === 'novo' && lan._rascunhoId) {
+                    rascRef.once('value', snap => {
+                        const r = snap.val() || {};
+                        for (const k in r) { if (r[k]._id === lan._rascunhoId) { rascRef.child(k).update({data,desc,metodo,tipo,valor}); break; } }
+                        showToast('Rascunho atualizado!', 'success');
+                        closeModal('modalLanc');
+                        loadView(currentView, currentTitle, null);
+                    });
+                } else {
+                    const origIndex = lan._origIndex !== undefined ? lan._origIndex : editIdx;
+                    rascRef.once('value', snap => {
+                        const r = snap.val() || {};
+                        for (const k in r) { if (r[k]._origIndex === origIndex && r[k]._action === 'editado') rascRef.child(k).remove(); }
+                        rascRef.push({ _id:id, _action:'editado', _origIndex:origIndex, data,desc,metodo,tipo,valor });
+                        showToast('Alteração salva como rascunho!', 'success');
+                        closeModal('modalLanc');
+                        loadView(currentView, currentTitle, null);
+                    });
+                }
             } else {
-                lancPuros.push(novoLanc);
-                showToast('Lançamento adicionado com sucesso!', 'success');
+                rascRef.push({ _id:id, _action:'novo', data,desc,metodo,tipo,valor });
+                showToast('Salvo como rascunho! Publique quando quiser.', 'success');
+                closeModal('modalLanc');
+                loadView(currentView, currentTitle, null);
             }
-
-            const result = recalcularCascata(currentSaldoInicial, lancPuros);
-            currentLancamentos = result.lancamentos;
-
-            salvarLancamentosFirebase(currentView, lancPuros);
-
-            document.getElementById('kpi-entradas').innerText = formatBR(result.entradas);
-            document.getElementById('kpi-saidas').innerText = formatBR(result.saidas);
-            const kpiFinal = document.getElementById('kpi-final');
-            kpiFinal.innerText = formatBR(result.saldoFinal);
-            kpiFinal.className = 'kpi-value ' + (result.saldoFinal > 0 ? 'text-success' : (result.saldoFinal < 0 ? 'text-danger' : 'text-primary'));
-
-            renderTable(result.lancamentos);
-            closeModal('modalLanc');
         }
 
-        // ============================================================
-        // CRUD: EXCLUIR
-        // ============================================================
         function confirmDelete(idx) {
-            if (confirm('Tem certeza que deseja excluir este lançamento?\n\n"' + currentLancamentos[idx].desc + '"')) {
-                deleteAtIndex(idx);
+            const lan = currentLancamentos[idx];
+            if (!lan) return;
+            if (!confirm('Marcar "' + lan.desc + '" para exclusão?')) return;
+            const rascRef = getRascunhosRef(currentView);
+            if (lan._status === 'novo') {
+                rascRef.once('value', snap => {
+                    const r = snap.val() || {};
+                    for (const k in r) { if (r[k]._id === lan._rascunhoId) { rascRef.child(k).remove(); break; } }
+                    showToast('Rascunho removido!', 'error');
+                    loadView(currentView, currentTitle, null);
+                });
+            } else {
+                const origIndex = lan._origIndex !== undefined ? lan._origIndex : idx;
+                rascRef.once('value', snap => {
+                    const r = snap.val() || {};
+                    for (const k in r) { if (r[k]._origIndex === origIndex) rascRef.child(k).remove(); }
+                    rascRef.push({ _id:gerarId(), _action:'excluido', _origIndex:origIndex });
+                    showToast('Marcado para exclusão.', 'error');
+                    loadView(currentView, currentTitle, null);
+                });
             }
         }
 
         function deleteLancamento() {
-            const editIdx = parseInt(document.getElementById('editIndex').value);
-            if (editIdx < 0) return;
-            if (confirm('Tem certeza que deseja excluir este lançamento?')) {
-                closeModal('modalLanc');
-                deleteAtIndex(editIdx);
-            }
+            const idx = parseInt(document.getElementById('editIndex').value);
+            if (idx < 0) return;
+            closeModal('modalLanc');
+            confirmDelete(idx);
         }
 
-        function deleteAtIndex(idx) {
-            let lancPuros = currentLancamentos.map(l => ({ data: l.data, desc: l.desc, metodo: l.metodo, tipo: l.tipo, valor: l.valor }));
-            lancPuros.splice(idx, 1);
-
-            const result = recalcularCascata(currentSaldoInicial, lancPuros);
-            currentLancamentos = result.lancamentos;
-
-            salvarLancamentosFirebase(currentView, lancPuros);
-
-            document.getElementById('kpi-entradas').innerText = formatBR(result.entradas);
-            document.getElementById('kpi-saidas').innerText = formatBR(result.saidas);
-            const kpiFinal = document.getElementById('kpi-final');
-            kpiFinal.innerText = formatBR(result.saldoFinal);
-            kpiFinal.className = 'kpi-value ' + (result.saldoFinal > 0 ? 'text-success' : (result.saldoFinal < 0 ? 'text-danger' : 'text-primary'));
-
-            renderTable(result.lancamentos);
-            showToast('Lançamento excluído!', 'error');
+        function desfazerExclusao(idx) {
+            const lan = currentLancamentos[idx];
+            if (!lan || !lan._rascunhoId) return;
+            const rascRef = getRascunhosRef(currentView);
+            rascRef.once('value', snap => {
+                const r = snap.val() || {};
+                for (const k in r) { if (r[k]._id === lan._rascunhoId) { rascRef.child(k).remove(); break; } }
+                showToast('Exclusão desfeita!', 'info');
+                loadView(currentView, currentTitle, null);
+            });
         }
 
         // ============================================================
-        // INICIALIZAÇÃO
+        // PUBLICAR
+        // ============================================================
+        function openPublishModal() {
+            getRascunhosRef(currentView).once('value', snap => {
+                const rascunhos = snap.val();
+                if (!rascunhos) { showToast('Nenhum rascunho pendente!', 'info'); return; }
+                const lista = Object.values(rascunhos);
+                const div = document.getElementById('publishSummary');
+                div.innerHTML = '';
+                lista.forEach(r => {
+                    const item = document.createElement('div');
+                    item.className = 'publish-item';
+                    let at='', ac='', dt='';
+                    if (r._action==='novo') { at='NOVO'; ac='pub-action-new'; dt=r.desc+' — '+formatBR(r.valor); }
+                    else if (r._action==='editado') { at='EDITADO'; ac='pub-action-edit'; dt=r.desc+' — '+formatBR(r.valor); }
+                    else if (r._action==='excluido') { at='EXCLUIR'; ac='pub-action-delete'; dt='Item #'+(r._origIndex+1); }
+                    item.innerHTML = '<span>'+dt+'</span><span class="pub-action '+ac+'">'+at+'</span>';
+                    div.appendChild(item);
+                });
+                openModal('modalPublish');
+            });
+        }
+
+        function confirmarPublicacao() {
+            const pubRef = getPublicadosRef(currentView);
+            const rascRef = getRascunhosRef(currentView);
+            pubRef.once('value').then(snapPub => {
+                return rascRef.once('value').then(snapRasc => {
+                    let publicados = snapPub.val() ? Object.values(snapPub.val()) : [];
+                    const rascunhos = snapRasc.val() ? Object.values(snapRasc.val()) : [];
+                    rascunhos.forEach(r => {
+                        if (r._action==='novo') publicados.push({data:r.data,desc:r.desc,metodo:r.metodo,tipo:r.tipo,valor:r.valor});
+                        else if (r._action==='editado' && publicados[r._origIndex]) publicados[r._origIndex] = {data:r.data,desc:r.desc,metodo:r.metodo,tipo:r.tipo,valor:r.valor};
+                        else if (r._action==='excluido' && r._origIndex!==undefined) publicados[r._origIndex] = null;
+                    });
+                    publicados = publicados.filter(l => l !== null);
+                    const obj = {};
+                    publicados.forEach((l,i) => { obj[i] = {data:l.data,desc:l.desc,metodo:l.metodo,tipo:l.tipo,valor:l.valor}; });
+                    pubRef.set(obj);
+                    rascRef.remove();
+                    closeModal('modalPublish');
+                    showToast('✅ Publicado! Todos os dashboards atualizados.', 'publish');
+                    loadView(currentView, currentTitle, null);
+                });
+            });
+        }
+
+        // ============================================================
+        // INIT
         // ============================================================
         window.onload = () => {
             loadView('Total_2026', 'Visão Global - Total Consolidado 2026', document.querySelector('.nav-item.active'));
